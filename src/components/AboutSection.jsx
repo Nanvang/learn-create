@@ -1,6 +1,9 @@
 import { ShieldCheck } from 'lucide-react';
 import { WHATSAPP_COMMUNITY_URL } from '../config/links';
 import { WhatsAppIcon } from './WhatsAppIcon';
+import { assetUrl } from '../utils/assetUrl';
+
+const COIN_EMBLEM_SRC = assetUrl('images/bittoken-coin.png');
 
 export function AboutSection() {
   return (
@@ -47,7 +50,7 @@ export function AboutSection() {
           <div className="rounded-2xl border border-white/12 bg-[#101827] p-6 shadow-xl sm:p-8">
             <div className="flex items-center gap-4">
               <img
-                src="/images/bittoken-coin.png"
+                src={COIN_EMBLEM_SRC}
                 alt="Approved 3D BitToken coin emblem"
                 loading="lazy"
                 className="h-14 w-14 shrink-0 object-contain"
@@ -102,6 +105,36 @@ export function AboutSection() {
             </ul>
           </div>
         </div>
+      </div>
+
+      {/* Ecosystem, Participation and Rewards summary moved below hero */}
+      <div className="mx-auto mt-14 max-w-6xl px-4 sm:px-6 lg:px-8">
+        <dl className="grid grid-cols-1 gap-6 border-t border-white/10 pt-10 sm:grid-cols-3 sm:gap-8">
+          <div className="rounded-xl border border-white/10 bg-[#101827]/70 p-5">
+            <dt className="text-xs font-semibold tracking-wider text-[#FFA126] uppercase">
+              Ecosystem
+            </dt>
+            <dd className="mt-2 text-sm leading-relaxed text-[#B8C2D1]">
+              Built within CTC for digital learners and creators
+            </dd>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-[#101827]/70 p-5">
+            <dt className="text-xs font-semibold tracking-wider text-[#FFA126] uppercase">
+              Participation
+            </dt>
+            <dd className="mt-2 text-sm leading-relaxed text-[#B8C2D1]">
+              Skills, content creation, and community activities
+            </dd>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-[#101827]/70 p-5">
+            <dt className="text-xs font-semibold tracking-wider text-[#FFA126] uppercase">
+              Rewards
+            </dt>
+            <dd className="mt-2 text-sm leading-relaxed text-[#B8C2D1]">
+              Activity-based reward points governed by rules
+            </dd>
+          </div>
+        </dl>
       </div>
     </section>
   );

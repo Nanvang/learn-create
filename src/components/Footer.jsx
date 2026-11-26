@@ -6,6 +6,9 @@ import {
   WHATSAPP_COMMUNITY_URL,
 } from '../config/links';
 import { WhatsAppIcon } from './WhatsAppIcon';
+import { assetUrl } from '../utils/assetUrl';
+
+const LOGO_SRC = assetUrl('images/bittoken-horizonal-logo.png');
 
 export function Footer() {
   return (
@@ -20,7 +23,7 @@ export function Footer() {
               className="inline-flex min-h-[44px] items-center rounded-lg"
             >
               <img
-                src="/images/bittoken-horizonal-logo.png"
+                src={LOGO_SRC}
                 alt="BitToken"
                 className="h-8 w-auto shrink-0 object-contain sm:h-9"
               />

@@ -1,74 +1,67 @@
-import { useEffect, useRef } from 'react';
+import { forwardRef, useImperativeHandle, useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { assetUrl } from '../utils/assetUrl';
+
+const COIN_SRC = assetUrl('images/bittoken-coin.png');
 
 /**
- * Animated background featuring three instances of the approved 3D BitToken coin PNG
- * positioned behind hero content at varied depths, scales, and subtle motion paths.
+ * Three-layer BitToken coin backdrop.
+ *
+ * Ref API: { enter() } — call after the main intro sequence to start
+ *           the continuous idle loops.
+ *
+ * The entrance itself is driven by the Hero GSAP timeline so the two
+ * systems stay in sync.  The idle loops start automatically after
+ * `enter()` is invoked.
  */
-export function BitTokenCoinBackdrop() {
+export const BitTokenCoinBackdrop = forwardRef(function BitTokenCoinBackdrop(
+  _props,
+  ref,
+) {
   const containerRef = useRef(null);
-  const floatCoinRef = useRef(null);
-  const curveCoinRef = useRef(null);
-  const rotateCoinRef = useRef(null);
+  const primaryRef = useRef(null);   // large right-side hero coin
+  const midRef = useRef(null);       // medium coin top-right background
+  const farRef = useRef(null);       // small distant coin top-left
 
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
+  // Expose an enter() handle so Hero.jsx can fire idle loops
+  useImperativeHandle(ref, () => ({
+    enter() {
+      const prefersReduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches;
+      if (prefersReduced) return;
 
-    if (prefersReducedMotion || !containerRef.current) {
-      return undefined;
-    }
-
-    const ctx = gsap.context(() => {
-      // Coin 1: Slow vertical float with slight breathing scale
-      if (floatCoinRef.current) {
-        gsap.to(floatCoinRef.current, {
-          y: -18,
-          scale: 1.025,
-          duration: 5.5,
+      // Primary coin: slow vertical float + gentle breathing
+      if (primaryRef.current) {
+        gsap.to(primaryRef.current, {
+          y: -22,
+          scale: 1.03,
+          duration: 5.8,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
         });
       }
 
-      // Coin 2: Gentle curved arc path using smooth phase-offset motion
-      if (curveCoinRef.current) {
-        const tl = gsap.timeline({ repeat: -1, defaults: { ease: 'sine.inOut' } });
-        tl.to(curveCoinRef.current, {
-          x: 22,
-          y: -16,
-          rotation: 4,
-          duration: 4.2,
-        })
-          .to(curveCoinRef.current, {
-            x: 34,
-            y: 6,
-            rotation: 7,
-            duration: 4.2,
-          })
-          .to(curveCoinRef.current, {
-            x: 12,
-            y: 18,
-            rotation: 2,
-            duration: 4.2,
-          })
-          .to(curveCoinRef.current, {
-            x: 0,
-            y: 0,
-            rotation: 0,
-            duration: 4.2,
-          });
+      // Mid coin: curved arc path
+      if (midRef.current) {
+        const tl = gsap.timeline({
+          repeat: -1,
+          defaults: { ease: 'sine.inOut' },
+        });
+        tl.to(midRef.current, { x: 18, y: -14, rotation: 5, duration: 4.5 })
+          .to(midRef.current, { x: 28, y: 8, rotation: 8, duration: 4.5 })
+          .to(midRef.current, { x: 10, y: 20, rotation: 3, duration: 4.5 })
+          .to(midRef.current, { x: 0, y: 0, rotation: 0, duration: 4.5 });
       }
 
-      // Coin 3: Subtle restrained tilt rotation in background depth
-      if (rotateCoinRef.current) {
+      // Far coin: slow pendulum tilt
+      if (farRef.current) {
         gsap.fromTo(
-          rotateCoinRef.current,
-          { rotation: -12 },
+          farRef.current,
+          { rotation: -10 },
           {
-            rotation: 12,
+            rotation: 10,
             duration: 9,
             repeat: -1,
             yoyo: true,
@@ -76,9 +69,19 @@ export function BitTokenCoinBackdrop() {
           },
         );
       }
-    }, containerRef);
+    },
+  }));
 
-    return () => ctx.revert();
+  // Reduced-motion fallback: expose refs so Hero can still target them
+  useEffect(() => {
+    const prefersReduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    if (!prefersReduced) return;
+    // Show all coins immediately at full opacity — no animation
+    [primaryRef, midRef, farRef].forEach((r) => {
+      if (r.current) gsap.set(r.current, { opacity: 1, x: 0, y: 0 });
+    });
   }, []);
 
   return (
@@ -87,54 +90,74 @@ export function BitTokenCoinBackdrop() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
     >
-      {/* Ambient radial lighting tuned to the restrained BitToken palette */}
-      <div className="absolute -top-28 right-[-10%] h-[420px] w-[420px] rounded-full bg-[#FF7900]/12 blur-[120px] sm:h-[540px] sm:w-[540px]" />
-      <div className="absolute bottom-[-18%] left-[-12%] h-[340px] w-[340px] rounded-full bg-[#172235] blur-[90px] sm:h-[460px] sm:w-[460px]" />
+      {/* Ambient orange glow — right */}
+      <div className="absolute -top-20 right-[-5%] h-[480px] w-[480px] rounded-full bg-[#FF7900]/14 blur-[130px] sm:h-[600px] sm:w-[600px]" />
+      {/* Ambient cool shadow — left */}
+      <div className="absolute bottom-[-15%] left-[-8%] h-[360px] w-[360px] rounded-full bg-[#172235] blur-[90px] sm:h-[480px] sm:w-[480px]" />
 
-      {/* Coin 1 (Primary large depth coin — slow vertical float) */}
+      {/* ── Coin 1: Primary large hero coin — right side ── */}
       <div
-        ref={floatCoinRef}
-        className="bt-coin-float-fallback absolute right-[-3.5rem] bottom-[6%] w-48 opacity-25 sm:right-[4%] sm:bottom-[10%] sm:w-64 sm:opacity-35 lg:right-[7%] lg:bottom-[14%] lg:w-80 lg:opacity-75"
+        ref={primaryRef}
+        style={{ opacity: 0 }}
+        className="absolute right-[-2rem] bottom-[2%]
+                   w-52 sm:right-[3%] sm:bottom-[8%] sm:w-72
+                   md:right-[5%] md:bottom-[10%] md:w-80
+                   lg:right-[6%] lg:bottom-[8%] lg:w-[26rem]"
       >
         <img
-          src="/images/bittoken-coin.png"
+          src={COIN_SRC}
           alt=""
-          className="h-auto w-full drop-shadow-[0_24px_48px_rgba(255,121,0,0.22)]"
+          width={416}
+          height={380}
+          className="h-auto w-full drop-shadow-[0_32px_64px_rgba(255,121,0,0.30)]"
+          loading="eager"
         />
       </div>
 
-      {/* Coin 2 (Midground medium coin — gentle curved arc path) */}
+      {/* ── Coin 2: Medium midground coin — upper right ── */}
       <div
-        ref={curveCoinRef}
-        className="absolute top-[11%] right-[6%] w-24 opacity-20 sm:top-[14%] sm:right-[22%] sm:w-32 sm:opacity-30 lg:top-[16%] lg:right-[26%] lg:w-36 lg:opacity-45"
+        ref={midRef}
+        style={{ opacity: 0 }}
+        className="absolute top-[8%] right-[4%]
+                   w-20 sm:top-[12%] sm:right-[20%] sm:w-28
+                   lg:top-[14%] lg:right-[34%] lg:w-36"
       >
         <img
-          src="/images/bittoken-coin.png"
+          src={COIN_SRC}
           alt=""
-          className="h-auto w-full blur-[0.5px] drop-shadow-[0_18px_34px_rgba(0,0,0,0.45)]"
+          width={144}
+          height={132}
+          className="h-auto w-full blur-[0.5px] drop-shadow-[0_14px_28px_rgba(0,0,0,0.5)] opacity-55"
+          loading="eager"
         />
       </div>
 
-      {/* Coin 3 (Distant background coin — subtle rotation & soft blur) */}
+      {/* ── Coin 3: Small far-background coin — upper left ── */}
       <div
-        ref={rotateCoinRef}
-        className="bt-coin-rotate-fallback absolute top-[18%] left-[-2.5rem] w-20 opacity-15 blur-[2px] sm:top-[20%] sm:left-[3%] sm:w-24 sm:opacity-20 lg:w-28 lg:opacity-25"
+        ref={farRef}
+        style={{ opacity: 0 }}
+        className="absolute top-[16%] left-[-1.5rem]
+                   w-16 sm:top-[18%] sm:left-[2%] sm:w-20
+                   lg:left-[3%] lg:w-24"
       >
         <img
-          src="/images/bittoken-coin.png"
+          src={COIN_SRC}
           alt=""
-          className="h-auto w-full"
+          width={96}
+          height={88}
+          className="h-auto w-full blur-[2px] opacity-30"
+          loading="eager"
         />
       </div>
 
-      {/* Protective gradient veil behind text column so headline & CTA contrast never drops */}
+      {/* Text-side protective gradient so headline contrast never drops */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 28% 45%, rgba(16, 24, 39, 0.88) 0%, rgba(16, 24, 39, 0.58) 52%, rgba(16, 24, 39, 0.25) 100%)',
+            'radial-gradient(ellipse at 20% 50%, rgba(16,24,39,0.92) 0%, rgba(16,24,39,0.65) 50%, rgba(16,24,39,0.18) 100%)',
         }}
       />
     </div>
   );
-}
+});

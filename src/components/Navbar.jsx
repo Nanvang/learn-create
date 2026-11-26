@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { GET_STARTED_URL, NAV_LINKS } from '../config/links';
+import { assetUrl } from '../utils/assetUrl';
+
+const LOGO_SRC = assetUrl('images/bittoken-horizonal-logo.png');
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -63,7 +66,7 @@ export function Navbar() {
           className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg transition-opacity hover:opacity-90"
         >
           <img
-            src="/images/bittoken-horizonal-logo.png"
+            src={LOGO_SRC}
             alt="BitToken"
             className="h-8 w-auto shrink-0 object-contain sm:h-9 lg:h-10"
           />
