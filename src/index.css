@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+:root {
+  --bt-bg-primary: #101827;
+  --bt-bg-secondary: #172235;
+  --bt-surface-elevated: #1c2940;
+  --bt-border-subtle: rgba(184, 194, 209, 0.14);
+  --bt-border-accent: rgba(255, 121, 0, 0.35);
+  --bt-orange-primary: #ff7900;
+  --bt-orange-bright: #ffa126;
+  --bt-text-primary: #ffffff;
+  --bt-text-secondary: #b8c2d1;
+  --bt-font-heading: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --bt-font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bt-bg-primary);
+    color: var(--bt-text-primary);
+    font-family: var(--bt-font-body);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bt-bg-primary);
+    color: var(--bt-text-primary);
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--bt-font-heading);
+    letter-spacing: -0.02em;
+  }
+
+  section[id] {
+    scroll-margin-top: 5.25rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--bt-orange-bright);
+    outline-offset: 3px;
+  }
+}
+
+.font-heading {
+  font-family: var(--bt-font-heading);
+}
+
+.hero-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(184, 194, 209, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(184, 194, 209, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@keyframes bt-coin-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes bt-coin-rotate {
+  0%,
+  100% {
+    transform: rotate(-10deg) scale(1);
+  }
+  50% {
+    transform: rotate(10deg) scale(1.03);
+  }
+}
+
+.bt-coin-float-fallback {
+  animation: bt-coin-float 6.5s ease-in-out infinite;
+}
+
+.bt-coin-rotate-fallback {
+  animation: bt-coin-rotate 10s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .bt-coin-float-fallback,
+  .bt-coin-rotate-fallback {
+    animation: none !important;
+  }
+}
